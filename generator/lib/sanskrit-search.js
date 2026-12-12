@@ -229,11 +229,16 @@
   // a word ending in a SHORT vowel (6.1.73 ह्रस्वस्य): a bare consonant (inherent अ), a short mātrā, or a short independent vowel
   var SHORTV = function (a) { var c = a[a.length - 1]; return isCons(c) || 'िुृॢ'.indexOf(c) >= 0 || 'अइउऋऌ'.indexOf(c) >= 0; };
   var LONGV = function (a) { var c = a[a.length - 1]; return 'ाीूॄॣेैोौ'.indexOf(c) >= 0 || 'आईऊॠॡएऐओऔ'.indexOf(c) >= 0; };
-  var RAVYAYA_BARE_R = { 'पुनर्': 1, 'अन्तर्': 1, 'प्रातर्': 1, 'बहिर्': 1, 'आविर्': 1, 'तिरर्': 1, 'सुवर्': 1, 'अहर्': 1 };
+  var RAVYAYA_BARE_R = { 'पुनर्': 1, 'अन्तर्': 1, 'प्रातर्': 1, 'बहिर्': 1, 'आविर्': 1, 'तिरर्': 1, 'सुवर्': 1, 'अहर्': 1, 'मातर्': 1, 'पितर्': 1, 'भ्रातर्': 1 };
   function sandhiJoin(a, b, elideAv) {
     if (!a) return b; if (!b) return a;
     if (a.slice(-2) === 'स्') return sandhiJoin(a.slice(0, -2) + 'ः', b, elideAv);
     if (RAVYAYA_BARE_R[a]) return sandhiJoin(a.slice(0, -2) + 'ः', b, elideAv);
+    // a क्विन् final becomes a velar at the पद end (8.2.62 क्विन्प्रत्ययस्य कुः), then voices as any क्. PRIMARY only for a word ENDING in
+    // -दृश्/-स्पृश् after something (त्यदादिषु दृशोऽनालोचने कञ्च 3.2.60, स्पृशोऽनुदके क्विन् 3.2.58): अन्यादृगिति, भवादृगिति, अमूदृगित्यत्र (Kāśikā/SK),
+    // ईदृगिति, स्वप्नदृक्. A BARE दृश्/स्पृश्/दिश् may be the root's own name (दृशित्येतेषाम् in the vṛttis, 2026-12-13 — the bare rule had turned it
+    // into दृगित्येतेषाम्) or the noun (दृगञ्चल, दिक्परिसर): that form is only a sandhiJoinVariants option. Other श् finals untouched (8.2.36).
+    if (/[ऀ-ॿ](?:दृ|स्पृ)श्$/.test(a)) return sandhiJoin(a.slice(0, -2) + 'क्', b, elideAv);   // a letter before it: «ज्ञा-श्रु-स्मृ-दृश्» (a hyphened list of roots) is not a compound in -दृश्
     var vs = b[0] in IM;
     if (a.endsWith('्')) {
       if (vs) {                                                             // C् + V → (voiced C) + mātrā(V)
@@ -281,7 +286,7 @@
     if (a.endsWith('ः')) {                                                    // visarga sandhi
       var base = a.slice(0, -1);
       if (a === 'सः' || a === 'एषः') return b[0] === 'अ' ? base + 'ो' + b.slice(1) : base + b; // su-lopa (6.1.132): saḥ/eṣaḥ → sa/eṣa before all but 'a' (so'); only when saḥ/eṣaḥ leads
-      var rAvyaya = { 'पुनः': 1, 'अन्तः': 1, 'प्रातः': 1, 'बहिः': 1, 'आविः': 1, 'तिरः': 1, 'सुवः': 1, 'अहः': 1 }[a];   // + सुवर् (vyāhṛti) and अहन् → अहर् (8.2.68 अहन्, 8.2.69 रोऽसुपि): सुवरिति, अहरिति (2026-11-22). NOT स्वः — usually the pronoun sva (स्वः = his own); the vyāhṛti स्वर् is a sandhiJoinVariants form // closed exception list: r-derived visarga (punar/antar/prātar/bahir/āvir/tiras), NOT the general as-stem → o pattern (BG 18.75-adjacent corpus regression: पुनर्विस्तरेण, not पुनोविस्तरेण)
+      var rAvyaya = { 'पुनः': 1, 'अन्तः': 1, 'प्रातः': 1, 'बहिः': 1, 'आविः': 1, 'तिरः': 1, 'सुवः': 1, 'अहः': 1, 'मातः': 1, 'पितः': 1, 'भ्रातः': 1 }[a];   // + the vocatives of ऋ-stems (मातः/पितः/भ्रातः): their visarga is the stem's own र् (मातर् → su-lopa 6.1.69 एङ्ह्रस्वात्सम्बुद्धेः; the र् becomes visarga only in pause, 8.3.15), so it stays र् before a vowel or a voiced sound — मातर्मम, मातरुपैति (Mūka Pañcaśatī prints; 2026-12-12). No other form ends so: the gen./abl. is मातुः/पितुः   // + सुवर् (vyāhṛti) and अहन् → अहर् (8.2.68 अहन्, 8.2.69 रोऽसुपि): सुवरिति, अहरिति (2026-11-22). NOT स्वः — usually the pronoun sva (स्वः = his own); the vyāhṛti स्वर् is a sandhiJoinVariants form // closed exception list: r-derived visarga (punar/antar/prātar/bahir/āvir/tiras), NOT the general as-stem → o pattern (BG 18.75-adjacent corpus regression: पुनर्विस्तरेण, not पुनोविस्तरेण)
       if (vs) {                                                              // + vowel
         if (base.endsWith('ा')) return base + b;                            //  āḥ + V → ā + V (hiatus)
         if ('िीुूृॄॢॣेैोौ'.indexOf(base[base.length - 1]) >= 0 || rAvyaya) return base + sandhiJoin('र्', b); //  (i/u/ṛ/e/o…)ḥ + V → r, r fuses with the vowel as mātrā (ज्ञानैः इति → ज्ञानैरिति)
@@ -325,6 +330,17 @@
     if (a2 && a2.endsWith('ः') && b && 'शषस'.indexOf(b[0]) >= 0) add(a2.slice(0, -1) + b[0] + '्' + b);
     // इस्/उस् (not a suffix) + क/ख/प/फ → ष् (8.3.41 इदुदुपधस्य चाप्रत्ययस्य): आविस्+कृणोमि → आविष्कृणोमि, निस्+काम → निष्काम
     if (a2 && /[िु]ः$/.test(a2) && b && 'कखपफ'.indexOf(b[0]) >= 0) add(a2.slice(0, -1) + 'ष्' + b);
+    // अः (a-stem visarga, or a bare स्) + क/ख/प/फ → स्: the 8.3.38–48 family (8.3.46 अतः कृकमिकंसकुम्भपात्रकुशाकर्णीष्वनव्ययस्य in a compound —
+    // श्रेयस्कर, अयस्कान्त; 8.3.40 नमस्पुरसोर्गत्योः — नमस्कुर्मः, पुरस्कृत्य; 8.3.42 तिरसोऽन्यतरस्याम् — तिरस्कार; 8.3.38 सोऽपदादौ — पयस्पाशम्;
+    // 8.3.48 कस्कादिषु — भास्कर). Which word allows it is a matter of the word, so it is a VARIANT, never the primary; prints also extend it
+    // (तमस्काण्ड, Mūka Pañcaśatī). 2026-12-12.
+    if (a2 && /[क-ह]ः$/.test(a2) && b && 'कखपफ'.indexOf(b[0]) >= 0) add(a2.slice(0, -1) + 'स्' + b);
+    // अ/आ + ओष्ठ/ओतु in a compound → पररूप ओ (vārttika ओत्वोष्ठयोः समासे वा on 6.1.94): बिम्बोष्ठ beside बिम्बौष्ठ, स्थूलोतु. Prints carry it outside a
+    // compound too (इवोष्ठयोः); a variant only. 2026-12-12.
+    if (a && b && /^ओ(ष्ठ|तु)/.test(b) && (a.endsWith('ा') || isCons(a[a.length - 1]))) add((a.endsWith('ा') ? a.slice(0, -1) : a) + 'ो' + b.slice(1));
+    // bare दृश्/स्पृश्/दिश् (and prefixed -दिश्): the noun takes क्/ग् (8.2.62 — दृगञ्चल, दिक्परिसर, प्रदिक्), the root's name keeps श् (दृशिति) —
+    // the क् form is offered here, the primary keeps श् (2026-12-13)
+    if (a && b && /^(?:दृ|स्पृ)श्$|दिश्$/.test(a)) add(sandhiJoin(a.slice(0, -2) + 'क्', b));
     // तुक् before छ after a LONG final vowel: optional at a पद end (6.1.76 पदान्ताद्वा: «कुटीच्छाया, कुटीछाया», Kāśikā; SK «लक्ष्मीच्छाया ।
     // लक्ष्मीछाया») — लक्ष्मी+छाया → लक्ष्मीच्छाया beside the primary लक्ष्मीछाया
     if (a && b && b[0] === 'छ' && LONGV(a)) add(a + 'च्' + b);
@@ -388,6 +404,14 @@
     if (IAST_DIACRITICS.test(s)) return transliterateTable(s.toLowerCase(), V_IAST, C_IAST, SIGN_IAST, KEYS_IAST);
     return transliterateTable(s, V, C, SIGN, KEYS);
   }
+
+  // FORCED-SCHEME converters (the script converter tool-translit.html, 2026-12-06): toDeva above GUESSES the scheme (Devanāgarī
+  // passes through; IAST when a diacritic is present; else ITRANS); these take the scheme as given — same tables, same tokenizer,
+  // same NFC + ISO-15919 ring folding. toDeva itself is unchanged.
+  function romanPrep(s) { return s.normalize('NFC').replace(/[rR]̥̄/g, 'ṝ').replace(/[rR]̥/g, 'ṛ').replace(/[lL]̥̄/g, 'ḹ').replace(/[lL]̥/g, 'ḷ'); }
+  function iastToDeva(s) { return transliterateTable(romanPrep(s).toLowerCase(), V_IAST, C_IAST, SIGN_IAST, KEYS_IAST); }
+  function itransToDeva(s) { return transliterateTable(romanPrep(s), V, C, SIGN, KEYS); }
+  var TABLES = { itrans: { V: V, C: C, SIGN: SIGN }, iast: { V: V_IAST, C: C_IAST, SIGN: SIGN_IAST }, IAST_DIACRITICS: IAST_DIACRITICS };
 
   // ---- highlighting helpers (return sentinel-marked plain text) ----
   function wrap(surface, a, b, noStart, expectedNasal) {
@@ -834,7 +858,7 @@
 
   return {
     normalize: normalize, normMap: normMap, stripSandhi: stripSandhi, matraLead: matraLead, extendEnd: extendEnd, extendStart: extendStart, isCons: isCons,
-    vowelSandhi: vowelSandhi, sandhiJoin: sandhiJoin, sandhiJoinVariants: sandhiJoinVariants, toDeva: toDeva, stemMatch: stemMatch, coMatch: coMatch, rightEdgeVariants: rightEdgeVariants,
+    vowelSandhi: vowelSandhi, sandhiJoin: sandhiJoin, sandhiJoinVariants: sandhiJoinVariants, toDeva: toDeva, iastToDeva: iastToDeva, itransToDeva: itransToDeva, TABLES: TABLES, stemMatch: stemMatch, coMatch: coMatch, rightEdgeVariants: rightEdgeVariants,
     expandQuery: expandQuery, prepBlock: prepBlock, matches: matches, snippet: snippet,
     M1: M1, M2: M2
   };
